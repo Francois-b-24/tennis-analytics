@@ -208,6 +208,10 @@ def _cached_connection(data_dir: str, fingerprint: str) -> duckdb.DuckDBPyConnec
 
     `fingerprint` n'est pas utilisé dans le corps : il fait partie de la clé de
     cache pour forcer une reconstruction des vues quand les données changent.
+
+    Partagée entre tous les visiteurs, elle ne doit jamais être interrogée
+    directement : DuckDB refuse deux requêtes simultanées sur une même connexion.
+    Passer par `.cursor()`, qui ouvre un accès séparé sur les mêmes vues.
     """
     from tennis_analytics.db.duckdb_session import create_connection
 
@@ -236,10 +240,10 @@ def data_key(root: str | Path) -> str:
 
 
 def connection_for_key(key: str) -> duckdb.DuckDBPyConnection:
-    """Retourne la connexion DuckDB associée à une clé produite par :func:`data_key`."""
+    """Retourne un accès DuckDB propre à l'appelant, pour une clé de :func:`data_key`."""
     root_str, _, _ = key.partition(_KEY_SEP)
     folder, fingerprint = resolve_data_dir(root_str)
-    return _cached_connection(folder, fingerprint)
+    return _cached_connection(folder, fingerprint).cursor()
 
 
 def init_app(
@@ -254,7 +258,7 @@ def init_app(
         caller_file: `__file__` de la page appelante (optionnel mais recommandé).
 
     Returns:
-        (racine du projet, connexion DuckDB cachée).
+        (racine du projet, accès DuckDB propre à cet affichage de page).
     """
     caller = Path(caller_file) if caller_file is not None else None
     root = _resolve_root(caller)
@@ -262,4 +266,4 @@ def init_app(
     os.environ.setdefault("ROOT_PATH", str(root))
     _ensure_sys_path(root)
     folder, fingerprint = resolve_data_dir(str(root))
-    return root, _cached_connection(folder, fingerprint)
+    return root, _cached_connection(folder, fingerprint).cursor()

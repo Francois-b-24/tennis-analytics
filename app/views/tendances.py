@@ -139,7 +139,7 @@ with tab_serve:
         st.plotly_chart(apply_tennis_theme(fig, height=360), width="stretch")
         first, last = serve.iloc[0], serve.iloc[-1]
         st.markdown(
-            f"De {first['annee']} à {last['annee']}, le nombre d'aces par match passe de "
+            f"De {int(first['annee'])} à {int(last['annee'])}, le nombre d'aces par match passe de "
             f"**{first['aces']:.1f}** à **{last['aces']:.1f}**."
         )
     st.caption(STATS_NOTE)
