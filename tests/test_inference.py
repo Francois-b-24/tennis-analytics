@@ -62,6 +62,7 @@ def test_player_context_and_features(conn: duckdb.DuckDBPyConnection) -> None:
     today = date(2026, 4, 10)
     a = player_context(conn, 1, "hard", today)
     b = player_context(conn, 2, "hard", today)
+    assert a.rank == 3 and a.rank_date == 20260406
     assert a.elo_surface == 1850.0  # actif : pas de décroissance
     assert 1500 < b.elo_surface < 1650  # inactif depuis 2020 : ramené vers 1500
     assert a.surface_winrate == 1.0 and a.surface_matches == 3

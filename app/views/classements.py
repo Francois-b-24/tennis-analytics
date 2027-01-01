@@ -74,6 +74,7 @@ for tab, circ in zip(tabs, circuits, strict=True):
                 "Elo gazon": ranking["elo_grass"],
                 "Forme": ranking["forme"],
                 "Classement officiel": ranking["rang_officiel"].astype("Int64"),
+                "Classé le": to_date(ranking["date_officiel"]),
                 "Dernier match": to_date(ranking["last_match_date"]),
             }
         )
@@ -85,7 +86,11 @@ for tab, circ in zip(tabs, circuits, strict=True):
                     help="5 derniers matchs, du plus ancien au plus récent (V/D)"
                 ),
                 "Classement officiel": st.column_config.NumberColumn(
-                    format="%d", help="Classement ATP/WTA le plus récent (top 150 via ESPN)"
+                    format="%d", help="Dernier classement ATP/WTA connu"
+                ),
+                "Classé le": st.column_config.DateColumn(
+                    format="DD/MM/YYYY",
+                    help="Date du classement officiel affiché : ancienne si le joueur ne joue plus",
                 ),
             },
         )

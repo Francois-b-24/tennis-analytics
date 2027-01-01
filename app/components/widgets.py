@@ -202,6 +202,15 @@ def format_date_dd_mm_yyyy(value: int | float | None) -> str:
         return str(value)
 
 
+def format_official_rank(rank: float | None, ranking_date: float | None) -> str:
+    """Dernier classement officiel connu, avec sa date : `n°1 (06/07/2026)`."""
+    if rank is None or pd.isna(rank):
+        return "—"
+    if ranking_date is None or pd.isna(ranking_date):
+        return f"n°{int(rank)}"
+    return f"n°{int(rank)} ({format_date_dd_mm_yyyy(ranking_date)})"
+
+
 def format_percent(value: float | None, digits: int = 1) -> str:
     """Formate un ratio [0,1] en pourcentage avec virgule décimale."""
     if value is None:
@@ -537,8 +546,8 @@ def kpi_row(metrics: list[dict[str, Any]], columns: int | None = None) -> None:
     """Ligne d'indicateurs homogènes (`st.metric` bordés).
 
     Chaque dict accepte ``label`` et ``value`` (obligatoires), ``delta``,
-    ``delta_dir`` ('up'/'down'/'neutral'), ``help`` (infobulle accessible au
-    clavier) ; ``icon`` est ignoré (plus d'emoji dans les libellés).
+    ``delta_dir`` ('up'/'down'/'neutral'), ``delta_arrow`` ('off' pour une simple
+    précision sans flèche), ``help`` (infobulle accessible au clavier) ; ``icon`` est ignoré (plus d'emoji dans les libellés).
 
     Args:
         metrics: Liste de dicts décrivant chaque indicateur.
@@ -557,6 +566,7 @@ def kpi_row(metrics: list[dict[str, Any]], columns: int | None = None) -> None:
                 value=str(m.get("value", "—")),
                 delta=m.get("delta"),
                 delta_color=delta_color,
+                delta_arrow=m.get("delta_arrow", "auto"),
                 help=m.get("help"),
                 border=True,
             )

@@ -181,7 +181,8 @@ def elo_ranking(
     Returns:
         Colonnes : rang, player_id, joueur, ioc, elo_global, elo_hard, elo_clay,
         elo_grass, forme (5 derniers, du plus ancien au plus récent),
-        classement officiel (`rang_atp_wta`), last_match_date.
+        rang_officiel (dernier connu) et date_officiel (sa date, à toujours
+        afficher avec lui), last_match_date.
     """
     if surface_col not in ELO_COLUMNS:
         raise ValueError(f"Colonne Elo invalide : {surface_col!r}")
@@ -229,10 +230,7 @@ def elo_ranking(
             ROUND(e.elo_global) AS elo_global, ROUND(e.elo_hard) AS elo_hard,
             ROUND(e.elo_clay) AS elo_clay, ROUND(e.elo_grass) AS elo_grass,
             f.forme,
-            CASE WHEN o.date_officiel >= (
-                     SELECT CAST(strftime(ref - INTERVAL 60 DAY, '%Y%m%d') AS INTEGER)
-                     FROM ref_date)
-                 THEN o.rang_officiel END AS rang_officiel,
+            o.rang_officiel, o.date_officiel,
             e.last_match_date
         FROM v_elo_latest e
         JOIN joueurs j ON e.player_id = j.player_id
