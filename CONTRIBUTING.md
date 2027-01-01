@@ -35,4 +35,4 @@ Ne jamais committer de **secrets** ni de CSV bruts volumineux non nécessaires. 
 
 ## Licence
 
-En contribuant, vous acceptez que vos apports soient sous licence **MIT** (voir [LICENSE](LICENSE)).
+En contribuant, vous acceptez que vos apports soient sous licence **MIT** (voir [LICENSE](LICENSE)). Les données suivent leur propre licence : voir [data/README.md](data/README.md).
