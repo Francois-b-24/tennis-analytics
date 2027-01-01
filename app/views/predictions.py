@@ -15,6 +15,7 @@ from components.widgets import (
     circuit_selectbox,
     df_styled,
     disambiguate_player_labels,
+    format_official_rank,
     load_model_bundle,
     page_header,
     player_selectbox,
@@ -133,11 +134,6 @@ st.plotly_chart(apply_tennis_theme(fig, height=70), width="stretch")
 
 section("Ce qui pèse dans la balance", level=3)
 
-
-def _fmt_rank(value: float | None) -> str:
-    return f"n°{int(value)}" if value else "—"
-
-
 wins_a, wins_b = h2h
 df_styled(
     pd.DataFrame(
@@ -145,7 +141,7 @@ df_styled(
             "Indicateur": [
                 f"Elo {surface_label.lower()}",
                 "Elo global",
-                "Classement officiel",
+                "Classement officiel (date)",
                 f"Victoires sur {surface_label.lower()}",
                 "Forme (10 derniers matchs)",
                 "Confrontations directes",
@@ -154,7 +150,7 @@ df_styled(
             name_a: [
                 f"{ctx_a.elo_surface:.0f}",
                 f"{ctx_a.elo_global:.0f}",
-                _fmt_rank(ctx_a.rank),
+                format_official_rank(ctx_a.rank, ctx_a.rank_date),
                 f"{ctx_a.surface_winrate:.0%} ({ctx_a.surface_matches} matchs)",
                 f"{ctx_a.recent_form:.0%}",
                 str(wins_a),
@@ -163,7 +159,7 @@ df_styled(
             name_b: [
                 f"{ctx_b.elo_surface:.0f}",
                 f"{ctx_b.elo_global:.0f}",
-                _fmt_rank(ctx_b.rank),
+                format_official_rank(ctx_b.rank, ctx_b.rank_date),
                 f"{ctx_b.surface_winrate:.0%} ({ctx_b.surface_matches} matchs)",
                 f"{ctx_b.recent_form:.0%}",
                 str(wins_b),

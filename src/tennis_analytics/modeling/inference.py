@@ -49,6 +49,8 @@ class PlayerContext:
     surface_winrate: float
     surface_matches: int
     recent_form: float
+    #: Date (AAAAMMJJ) du classement `rank` ; affichée, jamais utilisée par le modèle.
+    rank_date: int | None = None
 
 
 def _scalar(conn: duckdb.DuckDBPyConnection, sql: str, params: list) -> object:
@@ -84,11 +86,11 @@ def player_context(
     except (TypeError, ValueError):
         age = DEFAULT_AGE
 
-    rank = _scalar(
-        conn,
-        "SELECT arg_max(rank, ranking_date) FROM v_rankings WHERE player = ?",
+    ranking = conn.execute(
+        "SELECT arg_max(rank, ranking_date), MAX(ranking_date) FROM v_rankings WHERE player = ?",
         [player_id],
-    )
+    ).fetchone()
+    rank, rank_date = ranking if ranking else (None, None)
     surface = conn.execute(
         """
         SELECT SUM(CASE WHEN winner_id = ? THEN 1 ELSE 0 END), COUNT(*)
@@ -119,6 +121,7 @@ def player_context(
         surface_winrate=surface_winrate,
         surface_matches=surface_matches,
         recent_form=form,
+        rank_date=int(rank_date) if rank_date is not None else None,
     )
 
 

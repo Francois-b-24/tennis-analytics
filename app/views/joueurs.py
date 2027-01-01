@@ -44,7 +44,9 @@ def _identity(cache_key: str, player_id: int) -> pd.DataFrame:
         SELECT p.name_first, p.name_last, p.ioc AS pays, p.dob, p.hand, p.height, p.circuit,
                e.elo_global, e.elo_hard, e.elo_clay, e.elo_grass, e.last_match_date,
                (SELECT arg_max(rank, ranking_date) FROM v_rankings r
-                 WHERE r.player = p.player_id) AS rang_officiel
+                 WHERE r.player = p.player_id) AS rang_officiel,
+               (SELECT MAX(ranking_date) FROM v_rankings r
+                 WHERE r.player = p.player_id) AS date_officiel
         FROM v_players p
         LEFT JOIN v_elo_latest e ON p.player_id = e.player_id
         WHERE p.player_id = ?
@@ -193,7 +195,9 @@ kpi_row(
         {
             "label": "Rang officiel",
             "value": f"n°{int(rank)}" if rank else "—",
-            "help": "Dernier classement ATP/WTA connu",
+            "delta": f"au {format_date_dd_mm_yyyy(row['date_officiel'])}" if rank else None,
+            "delta_arrow": "off",
+            "help": "Dernier classement ATP/WTA connu, à la date indiquée",
         },
         {
             "label": "Saison",
