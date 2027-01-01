@@ -161,8 +161,13 @@ def regressions(current: dict[str, Any], previous: dict[str, Any] | None) -> lis
 
 
 def is_off_season(day: date) -> bool:
-    """Intersaison : pas de tournoi entre fin novembre et la fin décembre."""
-    return (day.month == 11 and day.day >= 25) or (day.month == 12 and day.day <= 27)
+    """Intersaison : du 25 novembre au 10 janvier inclus.
+
+    Les premiers tableaux principaux débutent entre le 27 décembre et le 6 janvier
+    selon les années (les qualifications sont exclues) ; quelques jours de marge
+    évitent une fausse alerte avant leurs premiers résultats.
+    """
+    return (day.month == 11 and day.day >= 25) or day.month == 12 or (day.month, day.day) <= (1, 10)
 
 
 def staleness(last_match_date: dict[str, int], today: date) -> str | None:

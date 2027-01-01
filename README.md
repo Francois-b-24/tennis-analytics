@@ -3,13 +3,22 @@
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://tennisanalytics.streamlit.app/)
 [![CI](https://github.com/Francois-b-24/tennis-analytics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Francois-b-24/tennis-analytics/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Code : MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+[![Données : CC BY-NC-SA 4.0](https://img.shields.io/badge/Donn%C3%A9es-CC%20BY--NC--SA%204.0-lightgrey.svg)](data/README.md)
 
 > Plateforme personnelle d’**analytics tennis ATP/WTA** : statistiques descriptives, **Elo maison** (global et par surface), **résultats à jour toutes les 3 h**, **régression logistique calibrée** pour la probabilité de victoire et tendances long-terme — interface **Streamlit** en français, stockage **DuckDB + Parquet**.
 
 ## Démo en ligne
 
 L'application est déployée sur Streamlit Cloud : **https://tennisanalytics.streamlit.app/**
+
+![Accueil : derniers tournois et résultats](docs/screenshots/accueil.png)
+
+| Classements Elo | Fiche joueur |
+| --- | --- |
+| ![Classements Elo](docs/screenshots/classements.png) | ![Fiche joueur](docs/screenshots/joueurs.png) |
+| **Face-à-face** | **Prédictions** |
+| ![Face-à-face](docs/screenshots/face-a-face.png) | ![Prédictions](docs/screenshots/predictions.png) |
 
 ## Stack
 
@@ -66,7 +75,7 @@ L'application ne demande **aucune manipulation manuelle** :
 | Mise à jour des données | `daily_ingest.yml` : sources récentes → Elo/modèle si changement → Release `data-latest` | toutes les 3 h |
 | Rafraîchissement de l'app | L'app relit le manifest de la Release et bascule atomiquement (SHA-256 vérifiés) | ≤ 15 min, sans redéploiement |
 | Copie de secours | Commit des parquets sur `main` si la dernière date de plus de 7 jours | hebdomadaire |
-| Alertes | Issues `ingestion-echec`, `donnees-perimees` (aucun match depuis 10 j hors intersaison), `cron-arrete`, `indisponibilite` | automatiques |
+| Alertes | Issues `ingestion-echec`, `donnees-perimees` (aucun match depuis 10 j, hors intersaison du 25 novembre au 10 janvier), `cron-arrete`, `indisponibilite` | automatiques |
 | Disponibilité | `healthcheck.yml` (keep-alive) et `keepalive.yml` (réarme les crons) | 6 h / hebdo |
 
 tennis-data.co.uk refuse les IP de GitHub Actions (HTTP 403) : en CI, l'ingestion
@@ -129,56 +138,9 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). Même en projet perso, les conventions 
 
 ## Licence et contact
 
-- Licence **MIT** : voir [LICENSE](LICENSE) (François B.).
+- **Code** : licence MIT, voir [LICENSE](LICENSE) (François B.).
+- **Données** : l'archive 2010 → mai 2026 a été constituée par **Jeff Sackmann / Tennis Abstract**
+  et reste sous licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) :
+  citer l'auteur, **pas d'usage commercial**, partage sous la même licence. Les tables dérivées
+  (matchs, joueurs, classements, Elo) suivent la même règle. Détail : [data/README.md](data/README.md).
 - Contact : via GitHub [@Francois-b-24](https://github.com/Francois-b-24).
-
----
-
-## Bloc Git / GitHub (initialisation dépôt)
-
-```bash
-cd /chemin/vers/tennis-analytics
-git init
-git branch -M main
-
-git add .
-git commit -m "chore: bootstrap du projet tennis-analytics"
-
-# Création du dépôt distant + premier push (GitHub CLI)
-gh repo create Francois-b-24/tennis-analytics \
-  --public \
-  --description "Plateforme d'analytics tennis ATP/WTA : stats, ratings Elo et prédictions ML, propulsée par Streamlit et DuckDB" \
-  --source=. \
-  --remote=origin \
-  --push
-
-# Topics (répéter --add-topic autant que nécessaire)
-gh repo edit Francois-b-24/tennis-analytics \
-  --add-topic tennis \
-  --add-topic data-science \
-  --add-topic streamlit \
-  --add-topic duckdb \
-  --add-topic machine-learning \
-  --add-topic sports-analytics \
-  --add-topic elo-rating \
-  --add-topic python
-
-# Branche de développement
-git checkout -b develop
-git push -u origin develop
-```
-
-Configurer la branche par défaut sur `main` et, si besoin, la protection de branche dans l’UI GitHub (**Settings → Branches**).
-
----
-
-## Checklist de publication (ordre suggéré)
-
-1. `cd /Users/f.b/Desktop/Data_Science/Data_Science/Projets/tennis`
-2. `git init` (si premier usage) puis `git branch -M main`
-3. `uv sync --all-extras` puis `uv run pytest` / `uv run ruff check` / `uv run black --check`
-4. `git add .` puis `git commit -m "chore: bootstrap du projet tennis-analytics"`
-5. `gh repo create Francois-b-24/tennis-analytics --public --description "Plateforme d'analytics tennis ATP/WTA : stats, ratings Elo et prédictions ML, propulsée par Streamlit et DuckDB" --source=. --remote=origin --push`
-6. `gh repo edit Francois-b-24/tennis-analytics --add-topic tennis --add-topic data-science --add-topic streamlit --add-topic duckdb --add-topic machine-learning --add-topic sports-analytics --add-topic elo-rating --add-topic python`
-7. `git checkout -b develop` puis `git push -u origin develop`
-8. Activer Streamlit Cloud sur `main` ou `develop` selon votre flux de release.

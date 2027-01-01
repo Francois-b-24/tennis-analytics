@@ -215,7 +215,8 @@ with tab_data:
     metadata = load_metadata(_ROOT)
     st.markdown(
         "- **2010 → 25 mai 2026** : archive de Jeff Sackmann (`tennis_atp`, `tennis_wta`, "
-        "licence CC BY-NC-SA 4.0), avec les statistiques détaillées de chaque match.\n"
+        "licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr), "
+        "usage non commercial), avec les statistiques détaillées de chaque match.\n"
         "- **Depuis juin 2026** : [tennis-data.co.uk](https://www.tennis-data.co.uk) "
         "(résultats et classements, publiés chaque semaine) et ESPN pour les résultats "
         "du jour, marqués *provisoires* jusqu'à leur confirmation.\n"

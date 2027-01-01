@@ -2,5 +2,5 @@
 
 Dictionnaires de données, documentation des sources et manuels explicatifs.
 
-Source principale : [jeffsackmann/tennis_atp](https://github.com/JeffSackmann/tennis_atp)
-et [tennis_wta](https://github.com/JeffSackmann/tennis_wta).
+- `elo_tennis_definition.pdf` : définition du rating Elo, téléchargeable depuis la page Méthodologie.
+- Sources et licence des données : [data/README.md](../data/README.md).

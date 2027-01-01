@@ -61,6 +61,15 @@ def test_staleness_and_off_season() -> None:
     assert publish.staleness({"ATP": 20261030}, date(2026, 11, 1)) is None
     # Intersaison : aucune alerte même sans match depuis des semaines.
     assert publish.staleness({"ATP": 20261122}, date(2026, 12, 20)) is None
+    # Reprise : début janvier, seules les qualifications (exclues) sont jouées.
+    assert publish.staleness({"ATP": 20261122}, date(2026, 12, 28)) is None
+    assert publish.staleness({"ATP": 20261122}, date(2027, 1, 10)) is None
+
+
+def test_staleness_detects_a_missed_season_restart() -> None:
+    """Passé le 10 janvier, l'absence de match redevient une vraie anomalie."""
+    assert publish.staleness({"ATP": 20261122}, date(2027, 1, 11)) is not None
+    assert publish.staleness({"ATP": 20270110}, date(2027, 1, 11)) is None
 
 
 def _release(tmp_path: Path, processed: Path) -> tuple[str, dict]:
