@@ -8,6 +8,7 @@ manquait à `pytest`, qui ne chargeait jusqu'ici aucune page.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -65,3 +66,13 @@ def test_old_top20_url_redirects_to_rankings() -> None:
     at.run()
     assert not at.exception, _errors(at)
     assert any("Classements Elo" in t.value for t in at.title)
+
+
+def test_trends_show_whole_years() -> None:
+    """Les années s'affichent sans décimale (« 2010 », pas « 2010.0 »)."""
+    at = _app()
+    at.switch_page("views/tendances.py")
+    at.run()
+    assert not at.exception, _errors(at)
+    texts = [m.value for m in at.markdown]
+    assert any(re.search(r"De \d{4} à \d{4}, ", t) for t in texts), texts
